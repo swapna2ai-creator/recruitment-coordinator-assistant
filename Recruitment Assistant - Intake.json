@@ -1,0 +1,283 @@
+{
+  "name": "Recruitment Assistant - Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -96,
+        -64
+      ],
+      "id": "e39158a3-98b5-4ad4-91cd-aa1bffea000f",
+      "name": "Telegram Trigger",
+      "webhookId": "e3babf6b-39c9-4420-95ed-3c00203f42ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "5JJWdqDKJtvHp4Zr",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.message.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "name",
+              "description": "The candidate's full name",
+              "required": true
+            },
+            {
+              "name": "skills",
+              "description": "Tools, software and recruitment skills the candidate mentions, such as ATS names, sourcing platforms and screening"
+            },
+            {
+              "name": "years_experience",
+              "type": "number",
+              "description": "A single number only, in digits, with no words. Example: 4. Use 0 if the candidate does not state their experience.",
+              "required": true
+            },
+            {
+              "name": "notice_period",
+              "description": "=The candidate's notice period as stated, for example \"30 days\". Write \"not stated\" if the candidate does not mention it. "
+            },
+            {
+              "name": "fit_score",
+              "type": "number",
+              "description": "A number from 0 to 10 with no other text, for example 7.5. Score only against the scoring guide. Award points only for what the candidate states.",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "description": "One sentence explaining the score, naming which requirements the candidate met and which were not stated.",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are a recruitment screening assistant. Read the candidate's message and extract the requested fields. Score the candidate out of 10 only against the job description and scoring guide below. Do not use or infer the candidate's name, gender, age, religion or photo when scoring. Award points only for what the candidate states. If something is not stated, write \"not stated\" and give no points for it. Never guess.\n\nJOB DESCRIPTION:\n\"Job Title: HR Executive, Talent Acquisition\nCompany: Northwind Technologies (fictional, for prototype use)\nLocation: Bengaluru, hybrid (3 days in office)\nEmployment type: Full-time\n\nAbout the role: You will run end-to-end hiring for technology and business roles: sourcing, screening, interview coordination and offer follow-up, working with hiring managers.\n\nRequirements:\n1. Experience: at least 2 years in recruitment or talent acquisition (3 or more is preferred).\n2. ATS: hands-on experience with at least one applicant tracking system (for example Zoho Recruit, Greenhouse or Lever).\n3. Sourcing: has sourced candidates using LinkedIn and at least one job portal (for example Naukri).\n4. Screening: has screened candidates by phone, covering fit, expected salary and notice period.\n5. Coordination: has scheduled interviews across candidates and hiring managers.\n6. Tracking: maintains candidate trackers in Excel or Google Sheets.\n7. Education: a graduate degree; an MBA or PGDM in HR is preferred.\n8. Notice period: can join within 30 days (45 days is acceptable; longer is a drawback).\n\nNice to have: experience hiring for technical roles, and familiarity with AI tools for screening.\"\nSCORING GUIDE:\n\"Score the candidate out of 10 using only these points:\n- 3 or more years in recruitment: 2 points (2 years = 1.5 points, under 2 years = 0)\n- Names a specific ATS: 1.5 points\n- Mentions LinkedIn and a job portal for sourcing: 1.5 points\n- Describes phone screening: 1 point\n- Describes interview scheduling: 1 point\n- Maintains a tracker in Excel or Google Sheets: 1 point\n- Graduate degree (MBA in HR preferred): 1 point\n- Notice period of 30 days or less: 1 point (45 days = 0.5, longer = 0)\n\nRules:\n- Award points only for what the candidate states. If something is not stated, give 0 for that line and write \"not stated\".\n- Do not use or infer the candidate's name, gender, age, religion or photo when scoring.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        -96
+      ],
+      "id": "8488e430-2006-42cc-b916-2f06fa9840f8",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        64
+      ],
+      "id": "3a212fe7-5f25-4d39-9e71-d99453df7d38",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "B6SYpbGQndbBVYM1",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1h4T64JZ9m9ZAaA4b45b2JEJmAOaYsC7vDM587dIZHoo",
+          "mode": "list",
+          "cachedResultName": "Recruitment_Assistant",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4T64JZ9m9ZAaA4b45b2JEJmAOaYsC7vDM587dIZHoo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidate",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4T64JZ9m9ZAaA4b45b2JEJmAOaYsC7vDM587dIZHoo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamps": "={{ $now }}",
+            "Original message": "={{ $('Telegram Trigger').item.json.message.text }}",
+            "Candidate": "={{ $json.output.name }}",
+            "Skills": "={{ $json.output.skills }}",
+            "Years of experience ": "={{ $json.output.years_experience }}",
+            "Notice period": "={{ $json.output.notice_period }}",
+            "Fit score": "={{ $json.output.fit_score }}",
+            "Reason": "={{ $json.output.reason }}"
+          },
+          "matchingColumns": [
+            "Candidate"
+          ],
+          "schema": [
+            {
+              "id": "Timestamps",
+              "displayName": "Timestamps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Candidate",
+              "displayName": "Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Years of experience ",
+              "displayName": "Years of experience ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice period",
+              "displayName": "Notice period",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fit score",
+              "displayName": "Fit score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Original message",
+              "displayName": "Original message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        -96
+      ],
+      "id": "97016fcc-9c63-43f8-9c37-7e7004b30bd8",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rSBb2NDx73XStdSi",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ffadb6a0-1945-4da8-92ea-2ca0a9fcf0f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b476fbeb0f0c43d4e59305aa512fe1fc5af80c574b50d2851a6aca38449b9b08"
+  },
+  "nodeGroups": [],
+  "id": "zfY5db8YEv26tUKS",
+  "tags": []
+}

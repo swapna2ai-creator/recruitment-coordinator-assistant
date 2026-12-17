@@ -1,0 +1,154 @@
+{
+  "name": "Recruitment Assistant - Interview Invite",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "26d863cc-be21-4f29-a533-957e295265fa",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1h4T64JZ9m9ZAaA4b45b2JEJmAOaYsC7vDM587dIZHoo",
+          "mode": "list",
+          "cachedResultName": "Recruitment_Assistant",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4T64JZ9m9ZAaA4b45b2JEJmAOaYsC7vDM587dIZHoo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidate",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4T64JZ9m9ZAaA4b45b2JEJmAOaYsC7vDM587dIZHoo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3ce1e5f9-562c-45d2-bb50-947d5f833e3c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rSBb2NDx73XStdSi",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e3b8dae8-17a3-4e6f-b14a-99d8f27cad00",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Interview",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "416bda60-99e8-446e-97a1-866f95916e64",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sendTo": "swapna2ai@gmail.com",
+        "subject": "Interview invitation - Recruitment Coordinator Assistant (prototype, sample data)",
+        "message": "=Dear {{ $json.Candidate }},<br><br> Thank you for your interest in the HR Executive, Talent Acquisition role at Northwind Technologies.<br><br> We would like to invite you for an interview. Proposed slot: [date and time to be confirmed by the recruiter]<br><br> Please reply to confirm your availability.<br><br> Regards,<br> Swapna Perumalla<br><br> This is a prototype with sample data. No real candidate has been contacted.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "9df02b60-f893-47eb-97c6-e46d58145fdb",
+      "name": "Send a message",
+      "webhookId": "e3b7967f-06a4-437b-9413-b81fe934af5a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Xw5hMVcmJheV9zHU",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1a1a67b4-b2b0-47cb-99c6-14591b9fb7e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b476fbeb0f0c43d4e59305aa512fe1fc5af80c574b50d2851a6aca38449b9b08"
+  },
+  "nodeGroups": [],
+  "id": "L0dbvoC1eHODOj63",
+  "tags": []
+}
